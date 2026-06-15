@@ -1,0 +1,20 @@
+#!/bin/bash
+# Usage: osd-brightness up | down
+# Requires: brightnessctl
+
+PIPE="/tmp/qs-osd-pipe"
+[ -p "$PIPE" ] || mkfifo "$PIPE" 2>/dev/null
+
+case "$1" in
+  up)
+    brightnessctl set 5%+
+    ;;
+  down)
+    brightnessctl set 5%-
+    ;;
+esac
+
+VAL=$(brightnessctl get)
+MAX=$(brightnessctl max)
+PCT=$(awk "BEGIN{printf \"%d\", ($VAL/$MAX)*100}")
+echo "brightness:$PCT" > "$PIPE" &

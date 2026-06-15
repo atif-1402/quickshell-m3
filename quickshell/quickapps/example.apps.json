@@ -1,0 +1,10 @@
+{
+  "apps": [
+    { "name": "Terminal",  "exec": "alacritty",          "icon": "alacritty",        "comment": "Terminal emulator" },
+    { "name": "Browser",   "exec": "chromium",           "icon": "chromium",         "comment": "Web browser" },
+    { "name": "Code",      "exec": "code",               "icon": "code",             "comment": "Code editor" },
+    { "name": "Files",     "exec": "nautilus",           "icon": "org.gnome.Nautilus","comment": "File manager" },
+    { "name": "Spotify",   "exec": "spotify",            "icon": "spotify",          "comment": "Music player" },
+    { "name": "Discord",   "exec": "vesktop",            "icon": "vesktop",          "comment": "Chat" }
+  ]
+}

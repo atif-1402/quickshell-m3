@@ -1,0 +1,33 @@
+#!/bin/bash
+# Usage: osd-media play | pause | next | prev | toggle
+
+PIPE="/tmp/qs-osd-pipe"
+[ -p "$PIPE" ] || mkfifo "$PIPE" 2>/dev/null
+
+case "$1" in
+  toggle|play|pause)
+    playerctl play-pause
+    STATUS=$(playerctl status 2>/dev/null)
+    TITLE=$(playerctl metadata title 2>/dev/null)
+    ARTIST=$(playerctl metadata artist 2>/dev/null)
+    if [ "$STATUS" = "Playing" ]; then
+      echo "media:play:$TITLE:$ARTIST" > "$PIPE" &
+    else
+      echo "media:pause:$TITLE:$ARTIST" > "$PIPE" &
+    fi
+    ;;
+  next)
+    playerctl next
+    sleep 0.3
+    TITLE=$(playerctl metadata title 2>/dev/null)
+    ARTIST=$(playerctl metadata artist 2>/dev/null)
+    echo "media:next:$TITLE:$ARTIST" > "$PIPE" &
+    ;;
+  prev)
+    playerctl previous
+    sleep 0.3
+    TITLE=$(playerctl metadata title 2>/dev/null)
+    ARTIST=$(playerctl metadata artist 2>/dev/null)
+    echo "media:prev:$TITLE:$ARTIST" > "$PIPE" &
+    ;;
+esac

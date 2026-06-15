@@ -1,0 +1,13 @@
+#!/bin/bash
+# Usage: osd-mic toggle
+
+PIPE="/tmp/qs-osd-pipe"
+[ -p "$PIPE" ] || mkfifo "$PIPE" 2>/dev/null
+
+wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+MUTED=$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -c MUTED)
+if [ "$MUTED" -gt 0 ]; then
+  echo "mic:muted" > "$PIPE" &
+else
+  echo "mic:unmuted" > "$PIPE" &
+fi

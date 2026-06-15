@@ -1,0 +1,38 @@
+#!/bin/bash
+# Usage: osd-volume up | down | mute
+# Tap = 5%, hold = 1% continuous (auto-detected via timing)
+
+PIPE="/tmp/qs-osd-pipe"
+[ -p "$PIPE" ] || mkfifo "$PIPE" 2>/dev/null
+
+TIMESTAMP_FILE="/tmp/qs-osd-volume-time"
+now=$(date +%s%N)
+last=0
+[ -f "$TIMESTAMP_FILE" ] && last=$(cat "$TIMESTAMP_FILE")
+echo "$now" > "$TIMESTAMP_FILE"
+
+diff_ms=$(( (now - last) / 1000000 ))
+[ "$diff_ms" -lt 300 ] && step=1 || step=5
+
+case "$1" in
+  up)
+    wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ "${step}%+"
+    VOL=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{printf "%d", $2 * 100}')
+    echo "volume:$VOL" > "$PIPE" &
+    ;;
+  down)
+    wpctl set-volume @DEFAULT_AUDIO_SINK@ "${step}%-"
+    VOL=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{printf "%d", $2 * 100}')
+    echo "volume:$VOL" > "$PIPE" &
+    ;;
+  mute)
+    wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+    MUTED=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -c MUTED)
+    if [ "$MUTED" -gt 0 ]; then
+      echo "volume:muted" > "$PIPE" &
+    else
+      VOL=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{printf "%d", $2 * 100}')
+      echo "volume:$VOL" > "$PIPE" &
+    fi
+    ;;
+esac

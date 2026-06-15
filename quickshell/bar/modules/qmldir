@@ -1,0 +1,25 @@
+module bar.modules
+
+WorkspacesWidget        1.0 WorkspacesWidget.qml
+ClockWidget             1.0 ClockWidget.qml
+CalendarGrid            1.0 CalendarGrid.qml
+GroupBox                1.0 GroupBox.qml
+BarIcon                 1.0 BarIcon.qml
+BarTooltip              1.0 BarTooltip.qml
+CommandRunner           1.0 CommandRunner.qml
+StatusGroup             1.0 StatusGroup.qml
+CtlsGroup               1.0 CtlsGroup.qml
+TrayGroup               1.0 TrayGroup.qml
+BatteryWidget           1.0 BatteryWidget.qml
+NetworkWidget           1.0 NetworkWidget.qml
+BluetoothWidget         1.0 BluetoothWidget.qml
+AudioWidget             1.0 AudioWidget.qml
+WeatherWidget           1.0 WeatherWidget.qml
+UpdateWidget            1.0 UpdateWidget.qml
+ScreenRecordingWidget   1.0 ScreenRecordingWidget.qml
+IdleWidget              1.0 IdleWidget.qml
+NotificationSilenceWidget 1.0 NotificationSilenceWidget.qml
+VoxtypeWidget           1.0 VoxtypeWidget.qml
+MediaWidget             1.0 MediaWidget.qml
+Dot                     1.0 Dot.qml
+Sep                     1.0 Sep.qml

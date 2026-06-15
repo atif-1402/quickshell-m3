@@ -1,0 +1,9 @@
+style=digital
+sides=10
+dial=hide
+seconds=true
+secstyle=hand
+date=true
+rotate=true
+shapeop=0
+digmode=clock

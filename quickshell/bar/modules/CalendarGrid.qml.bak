@@ -1,0 +1,100 @@
+import QtQuick
+import ".."
+import QtQuick.Layouts
+
+// Simple month calendar matching waybar's <tt>{calendar}</tt> tooltip
+Item {
+  id: root
+
+  property date now: new Date()
+
+  implicitWidth:  gridLayout.implicitWidth  + 16
+  implicitHeight: gridLayout.implicitHeight + 16
+
+  readonly property var months: ["January","February","March","April","May","June",
+                                  "July","August","September","October","November","December"]
+
+  // ── calendar math ─────────────────────────────────────────
+  property int displayYear:  now.getFullYear()
+  property int displayMonth: now.getMonth()   // 0-indexed
+
+  function firstDayOfWeek(y, m) {
+    return new Date(y, m, 1).getDay()  // 0=Sun
+  }
+  function daysInMonth(y, m) {
+    return new Date(y, m + 1, 0).getDate()
+  }
+
+  // Build flat array of {day, isToday, empty}
+  property var cells: {
+    var arr = []
+    var fd  = firstDayOfWeek(displayYear, displayMonth)
+    var dim = daysInMonth(displayYear, displayMonth)
+    var today = now.getDate()
+    for (var i = 0; i < fd; i++)     arr.push({ day: "", isToday: false, empty: true })
+    for (var d = 1; d <= dim; d++)   arr.push({ day: d, isToday: (d === today && displayMonth === now.getMonth() && displayYear === now.getFullYear()), empty: false })
+    return arr
+  }
+
+  ColumnLayout {
+    id: gridLayout
+    anchors.centerIn: parent
+    spacing: 4
+
+    // Month + year header
+    Text {
+      Layout.alignment: Qt.AlignHCenter
+      text: "<b>" + root.months[root.displayMonth] + "  " + root.displayYear + "</b>"
+      color: Theme.foreground
+      font.family: Theme.fontFamily
+      font.pixelSize: 13
+      textFormat: Text.RichText
+    }
+
+    // Day-of-week header
+    RowLayout {
+      spacing: 0
+      Repeater {
+        model: ["Su","Mo","Tu","We","Th","Fr","Sa"]
+        Text {
+          required property string modelData
+          text: "<b>" + modelData + "</b>"
+          color: Theme.foreground
+          font.family: Theme.fontFamily
+          font.pixelSize: 11
+          textFormat: Text.RichText
+          Layout.preferredWidth: 28
+          horizontalAlignment: Text.AlignHCenter
+        }
+      }
+    }
+
+    // Day cells – 6 rows × 7 cols
+    GridLayout {
+      columns: 7
+      rowSpacing: 0
+      columnSpacing: 0
+
+      Repeater {
+        model: root.cells
+
+        Rectangle {
+          required property var modelData
+          Layout.preferredWidth:  28
+          Layout.preferredHeight: 20
+          radius: 4
+          color: modelData.isToday ? Theme.fg(0.15) : "transparent"
+
+          Text {
+            anchors.centerIn: parent
+            text: modelData.empty ? "" : String(modelData.day)
+            color: Theme.foreground
+            font.family: Theme.fontFamily
+            font.pixelSize: 11
+            opacity: modelData.isToday ? 1.0 : 0.85
+          }
+        }
+      }
+    }
+  }
+}
